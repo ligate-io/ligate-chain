@@ -1,4 +1,29 @@
 //! Ligate contract primitive, work-for-hire deliverable contracts.
+
+//! ## Why a commit-reveal flow
+//!
+//! The worker commits `hash(deliverable)` (plus bond and a high-entropy nonce)
+//! before the deliverable exists on-chain, then reveals the deliverable via
+//! `DeliverContract`. The commit step prevents the buyer from copying the
+//! deliverable and refusing to sign; the reveal step proves the committed hash
+//! was honest.
+//!
+//! **This is the time-locked-attestations primitive.** The commit → reveal →
+//! verify flow here is the same commit-reveal mechanism specified in the
+//! research repo's
+//! [time-locked-attestations paper](https://github.com/ligate-io/ligate-research/tree/main/papers/time-locked-attestations)
+//! (§3 commitment tuple, §4 mechanism, §5 binding/hiding under collision- and
+//! pre-image-resistance, 128-bit nonce floor). In particular, the mempool
+//! front-running surface — an adversary observing a `DeliverContract` reveal
+//! before block inclusion and racing a competing submission — and the
+//! batched-reveal-sequencing defense are analyzed in that paper's §8.3 and
+//! §4.5. If contract deliverable-reveals need front-running protection, reuse
+//! the batched-reveal ordering rule rather than re-deriving it.
+//!
+//! The paper's reference simulator (`prototypes/time-locked-attestations-sim/`,
+//! M1, 41 tests) validates the commit-reveal state machine and failure modes;
+//! implementations of the reveal path should be tested against the same
+//! vectors.
 //!
 //! See [`docs/protocol/contract-primitive.md`][spec] for the full RFC.
 //!
